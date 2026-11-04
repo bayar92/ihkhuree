@@ -8,6 +8,7 @@ import { User } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
 import { CyclingFlag } from "./CyclingFlag";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { JoinModal } from "./member/JoinModal";
 
 const links = [
   { href: "/", key: "home" },
@@ -23,6 +24,7 @@ export function Navbar() {
   const t = useTranslations("nav");
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [joinOpen, setJoinOpen] = useState(false);
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -85,12 +87,13 @@ export function Navbar() {
             <User className="h-5 w-5" strokeWidth={1.75} />
           </Link>
           <LanguageSwitcher />
-          <Link
-            href="/join"
-            className="hidden rounded-full border border-brand-600 px-5 py-2 text-sm font-semibold text-brand-700 transition hover:bg-brand-600 hover:text-white sm:inline-block"
+          <button
+            type="button"
+            onClick={() => setJoinOpen(true)}
+            className="hidden rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-brand-700 sm:inline-block"
           >
             {t("join")}
-          </Link>
+          </button>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
@@ -128,16 +131,20 @@ export function Navbar() {
             >
               {t("login")}
             </Link>
-            <Link
-              href="/join"
-              onClick={() => setOpen(false)}
-              className="mt-2 block rounded-full bg-brand-600 px-4 py-2 text-center text-sm font-semibold text-white"
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                setJoinOpen(true);
+              }}
+              className="mt-2 block w-full rounded-full bg-brand-600 px-4 py-2 text-center text-sm font-semibold text-white"
             >
               {t("join")}
-            </Link>
+            </button>
           </div>
         </nav>
       )}
+      <JoinModal open={joinOpen} onClose={() => setJoinOpen(false)} />
     </header>
   );
 }

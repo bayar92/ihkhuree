@@ -6,12 +6,8 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/dal";
 import { parseTopics } from "@/lib/member-schema";
-import {
-  deriveMatchStatus,
-  directoryEntrySchema,
-  type Answer,
-} from "@/lib/connection-schema";
-import { syncRequestStatus } from "@/lib/connections";
+import { directoryEntrySchema } from "@/lib/connection-schema";
+import { applyAnswer, syncRequestStatus } from "@/lib/connections";
 
 function refresh(requestId?: string) {
   revalidatePath("/admin/connections");
@@ -137,25 +133,17 @@ export async function recordEntryResponse(formData: FormData) {
   const answer = String(formData.get("answer") ?? "");
   if (!matchId || (answer !== "accepted" && answer !== "declined")) return;
 
-  let requestId: string | undefined;
+  let requestId: string | null = null;
   await prisma.$transaction(async (tx) => {
-    const match = await tx.match.findUnique({ where: { id: matchId } });
-    // Only directory-entry targets, and only while the match is still open.
-    if (!match || !match.targetEntryId || match.status !== "proposed") return;
-    requestId = match.requestId;
-    await tx.match.update({
+    const match = await tx.match.findUnique({
       where: { id: matchId },
-      data: {
-        targetResponse: answer,
-        status: deriveMatchStatus(
-          match.requesterResponse as Answer,
-          answer as Answer,
-        ),
-      },
+      select: { targetEntryId: true },
     });
-    await syncRequestStatus(tx, match.requestId);
+    // Only directory-entry targets; members answer for themselves.
+    if (!match?.targetEntryId) return;
+    requestId = await applyAnswer(tx, matchId, "targetResponse", answer);
   });
-  refresh(requestId);
+  refresh(requestId ?? undefined);
 }
 
 // ---------------- Directory (experts / organizations) ----------------

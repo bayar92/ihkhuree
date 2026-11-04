@@ -7,6 +7,13 @@ import { prisma } from "@/lib/prisma";
 import { signIn, signOut } from "@/lib/auth";
 import { checkCredentials } from "@/lib/credentials";
 import { isStaff, requireMember } from "@/lib/dal";
+import {
+  STAFF_LABELS,
+  formatApplicationNote,
+  needTopics,
+  supportTopics,
+  type JoinAnswers,
+} from "@/lib/join-questions";
 import { routing, type Locale } from "@/i18n/routing";
 import {
   failedFields,
@@ -31,11 +38,18 @@ function textValues(formData: FormData, keys: string[]) {
 const REGISTER_KEYS = [
   "name",
   "email",
+  "memberKind",
   "organization",
   "position",
   "country",
+  "city",
   "membershipType",
-  "note",
+  "industry",
+  "industryOther",
+  "experience",
+  "needsOther",
+  "supportOther",
+  "goal",
 ];
 
 // ---------------- Registration ----------------
@@ -48,30 +62,60 @@ export async function registerMember(
   if (String(formData.get("website") ?? "") !== "") return { ok: true };
 
   const values = textValues(formData, REGISTER_KEYS);
-  const parsed = registerSchema.safeParse(Object.fromEntries(formData));
+  // Checkboxes post several values under one name.
+  const needs = formData.getAll("needs").map(String);
+  const support = formData.getAll("support").map(String);
+  values.needs = needs.join(",");
+  values.support = support.join(",");
+  values.newsletter = formData.get("newsletter") === "on" ? "on" : "";
+
+  const parsed = registerSchema.safeParse({
+    ...Object.fromEntries(formData),
+    needs,
+    support,
+  });
   if (!parsed.success) {
     return { error: "invalid", fields: failedFields(parsed.error), values };
   }
 
-  const { email, name, password, organization, position, country, note } =
-    parsed.data;
+  const d = parsed.data;
+  // Conditional answers are ignored unless their option is selected.
+  const answers: JoinAnswers = {
+    kind: d.memberKind,
+    industry: d.industry,
+    industryOther: d.industry === "other" ? d.industryOther : undefined,
+    experience: d.experience,
+    needs: d.needs,
+    needsOther: d.needs.includes("other") ? d.needsOther : undefined,
+    support: d.support,
+    supportOther: d.support.includes("other") ? d.supportOther : undefined,
+    goal: d.goal,
+    city: d.city,
+    newsletter: d.newsletter,
+  };
 
   try {
     await prisma.user.create({
       data: {
-        email,
-        name,
-        password: await bcrypt.hash(password, 10),
+        email: d.email,
+        name: d.name,
+        password: await bcrypt.hash(d.password, 10),
         // Role and status are fixed server-side; the form can never set them.
         role: "member",
         status: "pending",
         profile: {
           create: {
-            organization,
-            position,
-            country,
-            membershipType: parsed.data.membershipType,
-            applicationNote: note,
+            // The column is required; individuals have no organization.
+            organization:
+              d.memberKind === "representative"
+                ? (d.organization as string)
+                : STAFF_LABELS.kind.individual,
+            position: d.position ? STAFF_LABELS.position[d.position] : undefined,
+            country: d.country,
+            membershipType: d.membershipType,
+            applicationNote: formatApplicationNote(answers),
+            seeks: needTopics(answers.needs, answers.needsOther),
+            offers: supportTopics(answers.support, answers.supportOther),
           },
         },
       },
@@ -85,6 +129,23 @@ export async function registerMember(
     }
     console.error("[register] failed:", (error as Error).message);
     return { error: "server", values };
+  }
+
+  // Newsletter opt-in goes through the same inquiry record the footer form
+  // uses. Best effort: the membership request has already been saved.
+  if (d.newsletter) {
+    try {
+      await prisma.inquiry.create({
+        data: {
+          name: d.name,
+          email: d.email,
+          message: "Newsletter subscription",
+          type: "newsletter",
+        },
+      });
+    } catch (error) {
+      console.error("[register] newsletter opt-in failed:", (error as Error).message);
+    }
   }
 
   return { ok: true };

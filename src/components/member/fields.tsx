@@ -9,15 +9,26 @@ export function inputClass(invalid?: boolean) {
   return `${base} ${invalid ? bad : ok}`;
 }
 
+export function FieldError({ message }: { message?: string }) {
+  if (!message) return null;
+  return (
+    <span role="alert" className="mt-1 block text-xs font-medium text-red-600">
+      {message}
+    </span>
+  );
+}
+
 export function Field({
   label,
   hint,
   required,
+  error,
   children,
 }: {
   label: string;
   hint?: string;
   required?: boolean;
+  error?: string;
   children: ReactNode;
 }) {
   return (
@@ -27,7 +38,11 @@ export function Field({
         {required && <span className="text-red-500"> *</span>}
       </span>
       {children}
-      {hint && <span className="mt-1 block text-xs text-neutral-500">{hint}</span>}
+      {error ? (
+        <FieldError message={error} />
+      ) : (
+        hint && <span className="mt-1 block text-xs text-neutral-500">{hint}</span>
+      )}
     </label>
   );
 }

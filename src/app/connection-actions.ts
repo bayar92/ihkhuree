@@ -8,11 +8,9 @@ import { failedFields } from "@/lib/member-schema";
 import {
   MAX_OPEN_REQUESTS,
   createRequestSchema,
-  deriveMatchStatus,
-  type Answer,
   type ConnectionFormState,
 } from "@/lib/connection-schema";
-import { syncRequestStatus } from "@/lib/connections";
+import { applyAnswer } from "@/lib/connections";
 
 function pickLocale(raw: FormDataEntryValue | null): Locale {
   return routing.locales.find((l) => l === raw) ?? routing.defaultLocale;
@@ -80,30 +78,21 @@ export async function respondToMatch(formData: FormData) {
   await prisma.$transaction(async (tx) => {
     const match = await tx.match.findUnique({
       where: { id: matchId },
-      include: { request: { select: { requesterId: true, status: true } } },
+      select: { request: { select: { requesterId: true } }, targetMemberId: true },
     });
-    if (!match || match.status !== "proposed") return;
+    if (!match) return;
 
+    // Members can only answer for themselves.
     const isRequester = match.request.requesterId === user.id;
     const isTarget = match.targetMemberId === user.id;
-    if (!isRequester && !isTarget) return; // not your match
+    if (!isRequester && !isTarget) return;
 
-    const field = isRequester ? "requesterResponse" : "targetResponse";
-    if (match[field] !== "pending") return; // already answered
-
-    const requesterResponse = (
-      isRequester ? answer : match.requesterResponse
-    ) as Answer;
-    const targetResponse = (isTarget ? answer : match.targetResponse) as Answer;
-
-    await tx.match.update({
-      where: { id: matchId },
-      data: {
-        [field]: answer,
-        status: deriveMatchStatus(requesterResponse, targetResponse),
-      },
-    });
-    await syncRequestStatus(tx, match.requestId);
+    await applyAnswer(
+      tx,
+      matchId,
+      isRequester ? "requesterResponse" : "targetResponse",
+      answer,
+    );
   });
 
   refresh(locale);

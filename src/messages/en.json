@@ -7,7 +7,7 @@
     "news": "News",
     "events": "Events",
     "contact": "Contact",
-    "join": "Register",
+    "join": "Join",
     "brandName": "Ikh Khuree",
     "tagline": "international business cooperation association",
     "login": "Sign in"
@@ -60,8 +60,8 @@
   },
   "member": {
     "register": {
-      "title": "Become a Member",
-      "intro": "Fill out the form below. Once our team has reviewed and approved your registration, you will be able to sign in.",
+      "title": "Become a member",
+      "intro": "Answer a few short questions. Once our team has reviewed and approved your request, you will be able to sign in.",
       "name": "Full name",
       "email": "Email",
       "password": "Password",
@@ -72,11 +72,137 @@
       "type": "Membership type",
       "note": "Why would you like to join?",
       "notePlaceholder": "Briefly describe the cooperation or advice you are looking for (optional)",
-      "submit": "Register",
-      "submitting": "Submitting...",
+      "submit": "Send membership request",
+      "submitting": "Sending...",
       "haveAccount": "Already registered? Sign in",
-      "successTitle": "Registration received",
-      "successText": "Our team will review and approve your registration. Once approved, you can sign in with your email and password."
+      "successTitle": "Request received",
+      "successText": "Our team will review your membership request. Once approved, you can sign in with the email and password you registered.",
+      "wizard": {
+        "stepOf": "Step {current} of {total}",
+        "next": "Continue",
+        "back": "Back",
+        "skip": "Skip",
+        "selected": "{count}/{max} selected",
+        "industry": {
+          "title": "Which industry do you operate in?",
+          "intro": "Pick the one closest to your work or business.",
+          "label": "Industry",
+          "otherLabel": "Please name your industry"
+        },
+        "experience": {
+          "title": "How many years have you worked in this industry?",
+          "intro": "Pick the one option that matches your experience."
+        },
+        "needs": {
+          "title": "What opportunities do you hope to gain by joining?",
+          "intro": "Select up to 3 that matter most to you.",
+          "otherLabel": "Please describe what you need"
+        },
+        "support": {
+          "title": "What support could you offer other members?",
+          "intro": "Select all that apply.",
+          "otherLabel": "Please describe your support"
+        },
+        "goal": {
+          "title": "What result do you want to achieve by joining?",
+          "intro": "In 1–2 sentences, describe what you hope to achieve in the next 6–12 months.",
+          "label": "Your goal",
+          "placeholder": "For example: Find a new business partner and start a joint project."
+        },
+        "account": {
+          "title": "Create your account",
+          "intro": "Enter your details to send your request."
+        },
+        "membership": {
+          "title": "Which type of membership would you like?",
+          "intro": "Choose the membership type that suits you."
+        }
+      },
+      "close": "Close",
+      "options": {
+        "industry": {
+          "agriculture": "Agriculture & food",
+          "manufacturing": "Manufacturing",
+          "trade": "Trade, import & export",
+          "finance": "Finance, banking & insurance",
+          "tech": "Technology & IT",
+          "construction": "Construction & real estate",
+          "logistics": "Transport & logistics",
+          "tourism": "Travel & tourism",
+          "education": "Education & culture",
+          "health": "Healthcare",
+          "energy": "Energy & mining",
+          "other": "Other",
+          "undecided": "Haven't chosen an industry yet"
+        },
+        "experience": {
+          "none": "No experience / Just starting out",
+          "lt1": "Less than 1 year",
+          "y1_2": "1–2 years",
+          "y3_5": "3–5 years",
+          "y6_10": "6–10 years",
+          "y11p": "11 years or more"
+        },
+        "needs": {
+          "network": "Meet and connect with people in my industry",
+          "partners": "Find business partners",
+          "advice": "Get professional advice",
+          "training": "Take training and grow my knowledge",
+          "market": "Explore entering international markets",
+          "events": "Attend industry events",
+          "other": "Other"
+        },
+        "support": {
+          "share": "Share knowledge and experience",
+          "advice": "Give professional advice",
+          "project": "Run joint projects",
+          "offer": "Offer products or services",
+          "other": "Other",
+          "undecided": "Not sure yet"
+        },
+        "position": {
+          "founder": "Founder / Business owner",
+          "manager": "Manager",
+          "specialist": "Specialist",
+          "student": "Student",
+          "other": "Other"
+        }
+      },
+      "process": "Your account becomes active once our team has reviewed and approved your request. Approval notices are not sent by email, so check your request status on the sign-in page.",
+      "account": {
+        "kind": "Membership type",
+        "kindIndividual": "Individual",
+        "kindRepresentative": "Organization representative",
+        "organization": "Organization name",
+        "position": "Role",
+        "positionNone": "Not selected",
+        "country": "Country",
+        "city": "City / Province",
+        "optional": "Optional",
+        "locationTitle": "Where you operate",
+        "showPassword": "Show password",
+        "hidePassword": "Hide password",
+        "newsletter": "Receive news and event updates by email"
+      },
+      "fieldErrors": {
+        "industry": "Please choose your industry.",
+        "industryOther": "Please name your industry.",
+        "experience": "Please choose one option for your experience.",
+        "needs": "Select at least 1 and at most 3 options.",
+        "needsOther": "Please describe what you need.",
+        "support": "Select at least one option.",
+        "supportOther": "Please describe your support.",
+        "name": "Enter your full name (at least 2 characters).",
+        "kind": "Please choose a membership type.",
+        "organization": "Enter your organization name.",
+        "email": "Enter a valid email address, e.g. name@example.com",
+        "password": "Password must be at least 8 characters.",
+        "emailTaken": "This email address is already registered.",
+        "invalid": "Please check this field.",
+        "tooLong": "This is too long.",
+        "membershipType": "Please choose a membership level."
+      },
+      "choose": "Select..."
     },
     "types": {
       "corporate": "Corporate Member",
