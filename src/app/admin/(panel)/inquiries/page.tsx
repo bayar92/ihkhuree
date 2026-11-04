@@ -4,6 +4,12 @@ import { AdminHeader } from "@/components/admin/ui";
 
 export const dynamic = "force-dynamic";
 
+const TYPE_LABEL: Record<string, string> = {
+  contact: "Холбоо барих",
+  join: "Элсэх",
+  newsletter: "Мэдээний бүртгэл",
+};
+
 export default async function InquiriesPage() {
   const inquiries = await prisma.inquiry.findMany({
     orderBy: { createdAt: "desc" },
@@ -13,7 +19,7 @@ export default async function InquiriesPage() {
     <div>
       <AdminHeader
         title="Хүсэлтүүд"
-        description="Холбоо барих болон элсэх хүсэлтүүд."
+        description="Холбоо барих, элсэх хүсэлт болон мэдээний бүртгэлүүд."
       />
       <div className="space-y-3">
         {inquiries.map((q) => (
@@ -28,7 +34,7 @@ export default async function InquiriesPage() {
                 <div className="flex items-center gap-2">
                   <span className="font-medium text-neutral-900">{q.name}</span>
                   <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-500">
-                    {q.type === "join" ? "Элсэх" : "Холбоо барих"}
+                    {TYPE_LABEL[q.type] ?? "Холбоо барих"}
                   </span>
                   {!q.handled && (
                     <span className="rounded-full bg-brand-100 px-2 py-0.5 text-[11px] font-medium text-brand-700">

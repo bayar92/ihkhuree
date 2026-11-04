@@ -5,12 +5,14 @@ import { AdminHeader } from "@/components/admin/ui";
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
-  const [news, events, inquiries, unhandled, pendingMembers] = await Promise.all([
+  const [news, events, inquiries, unhandled, pendingMembers, newRequests] =
+    await Promise.all([
     prisma.news.count(),
     prisma.event.count(),
     prisma.inquiry.count(),
     prisma.inquiry.count({ where: { handled: false } }),
     prisma.user.count({ where: { role: "member", status: "pending" } }),
+    prisma.connectionRequest.count({ where: { status: "submitted" } }),
   ]);
 
   const stats = [
@@ -23,6 +25,11 @@ export default async function DashboardPage() {
       value: pendingMembers,
       href: "/admin/members",
     },
+    {
+      label: "Шинэ холболтын хүсэлт",
+      value: newRequests,
+      href: "/admin/connections",
+    },
   ];
 
   return (
@@ -31,7 +38,7 @@ export default async function DashboardPage() {
         title="Хяналтын самбар"
         description="Ikh Khuree сайтын агуулгыг эндээс удирдана."
       />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {stats.map((s) => (
           <Link
             key={s.label}

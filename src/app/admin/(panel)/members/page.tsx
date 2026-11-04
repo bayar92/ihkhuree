@@ -115,6 +115,23 @@ export default async function MembersPage({
               </div>
             </dl>
 
+            {(m.profile?.seeks.length || m.profile?.offers.length) ? (
+              <dl className="mt-3 space-y-1 text-sm">
+                {m.profile.seeks.length > 0 && (
+                  <div className="flex gap-2">
+                    <dt className="shrink-0 text-neutral-400">Хүсэж буй боломж:</dt>
+                    <dd className="text-neutral-800">{m.profile.seeks.join(", ")}</dd>
+                  </div>
+                )}
+                {m.profile.offers.length > 0 && (
+                  <div className="flex gap-2">
+                    <dt className="shrink-0 text-neutral-400">Үзүүлж чадах дэмжлэг:</dt>
+                    <dd className="text-neutral-800">{m.profile.offers.join(", ")}</dd>
+                  </div>
+                )}
+              </dl>
+            ) : null}
+
             {m.profile?.applicationNote && (
               <p className="mt-3 whitespace-pre-line rounded-lg bg-neutral-50 px-3 py-2 text-sm text-neutral-700">
                 {m.profile.applicationNote}
